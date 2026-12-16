@@ -1,0 +1,11 @@
+import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm';
+const client=createClient('https://bgbpgqhmaovniwxfqakl.supabase.co','sb_publishable_uFLMKG8Ql_Hgzin8hS-OeA_YN3y9De4');const $=id=>document.getElementById(id),redirect='https://oldmoneystandard.github.io/dv-cinematic-visuals/',msg=s=>{$('memberStatus').textContent=s};let recovery=false;
+function render(session){$('authGuest').hidden=!!session||recovery;$('memberAccount').hidden=!session||recovery;$('memberRecovery').hidden=!recovery;$('memberIdentity').textContent=session?.user?.email||'';}
+client.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){recovery=true;msg('Choose a new password.');location.hash='memberAccess'}if(event==='SIGNED_OUT')recovery=false;render(session)});
+async function run(fn,success){try{const {data,error}=await fn();if(error)throw error;msg(typeof success==='function'?success(data):success);return true}catch(e){msg(e.message||'Unable to complete request.');return false}}
+const creds=()=>({email:$('memberEmail').value.trim(),password:$('memberPassword').value});
+$('memberForm').onsubmit=async e=>{e.preventDefault();if(await run(()=>client.auth.signInWithPassword(creds()),'Signed in successfully.'))$('memberPassword').value=''};
+$('memberSignup').onclick=async()=>{if(!$('memberForm').reportValidity())return;if(await run(()=>client.auth.signUp({...creds(),options:{emailRedirectTo:redirect}}),d=>d.session?'Account created.':'Check your email to confirm your account.'))$('memberPassword').value=''};
+$('memberReset').onclick=()=>{if(!$('memberEmail').reportValidity())return;run(()=>client.auth.resetPasswordForEmail($('memberEmail').value.trim(),{redirectTo:redirect}),'If eligible, you will receive a password reset email.')};
+$('memberLogout').onclick=()=>run(()=>client.auth.signOut(),'Signed out.');
+$('memberRecovery').onsubmit=async e=>{e.preventDefault();if(await run(()=>client.auth.updateUser({password:$('newPassword').value}),'Password updated. Please sign in again.')){recovery=false;$('newPassword').value='';await client.auth.signOut();render(null)}};
