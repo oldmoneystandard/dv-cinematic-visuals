@@ -1,0 +1,2 @@
+DV CINEMATIC VISUALS
+Open index.html in your browser. The logo is included locally. Reference photos load from Unsplash over the internet and are placeholders, not original portfolio work. Verify usage rights and replace with your own photography before public launch. No email address was supplied: the contact form prepares a copyable inquiry and does not send it. Add a form backend or contact email before launch. The film section is a placeholder for your original showreel. To publish, upload index.html and assets/ to any static web host. No build step required.
